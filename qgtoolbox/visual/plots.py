@@ -6,531 +6,458 @@ from matplotlib.colors import LogNorm, Normalize
 from scipy.signal import find_peaks
 from .colors import *
 
+########
+# Fields
+########
 
-############
-# Statistics
-############
-
-def plot_relative_vorticity(ds, axis, t_idx, cmap='cmo.curl', levels=50):
+def plot_relative_vorticity(ds, axis, time=-1, cmap='cmo.curl', levels=50):
     x = ds.x.values
     y = ds.y.values
-    if t_idx is None:
-        q = ds.q.mean(dim='time')
-        Q = np.abs(q).max().values
-    else:
-        q = ds.q.isel(time=t_idx)
-        Q = np.abs(ds.q).max().values
-    
-    scale = np.linspace(-1, +1, levels)
-    cf = axis.contourf(x, y, q/Q, cmap=cmap, levels=scale)
-    axis.set_title(f'Vorticity $q$ | $Q = {Q:.1e}$')
+    q = ds.q.isel(time=time).values
+    Q = np.abs(ds.q).max().values
+    scale = np.linspace(-Q, +Q, levels)
+    cf = axis.contourf(x, y, q, cmap=cmap, levels=scale)
+    axis.set_title(f'Relative Vorticity $q$ | $Q = {Q:.1e}$')
     axis.set_xlabel('X')
     axis.set_ylabel('Y')
     return cf
 
-def plot_potential_vorticity(ds, axis, t_idx, cmap='cmo.curl', levels=50):
+def plot_zonal_velocity(ds, axis, time=-1, cmap='cmo.balance', levels=50):
     x = ds.x.values
     y = ds.y.values
-    if t_idx is None:
-        qp = ds.qp.mean(dim='time')
-        Qp = np.abs(qp).max().values
-    else:
-        qp = ds.qp.isel(time=t_idx)
-        Qp = np.abs(ds.qp).max().values
-        
-    scale = np.linspace(-1, +1, levels)
-    cf = axis.contourf(x, y, qp/Qp, cmap=cmap, levels=scale)
-    axis.set_title(f'Potential Vorticity $q_p$ | $Q_p = {Qp:.1e}$')
+    ux = ds.ux.isel(time=time).values
+    Ux = np.abs(ds.ux).max().values
+    scale = np.linspace(-Ux, +Ux, levels)
+    cf = axis.contourf(x, y, ux, cmap=cmap, levels=scale)
+    axis.set_title(f'Zonal Velocity $u_x$, | $U_x = {Ux:.1e}$')
     axis.set_xlabel('X')
     axis.set_ylabel('Y')
     return cf
 
-def plot_absolute_velocity(ds, axis, t_idx, cmap='cmo.speed', levels=50):
+def plot_meridional_velocity(ds, axis, time=-1, cmap='cmo.balance', levels=50):
     x = ds.x.values
     y = ds.y.values
-    if t_idx is None:
-        v = ds.v.mean(dim='time')
-        V = np.abs(v).max().values
-    else:
-        v = ds.v.isel(time=t_idx)
-        V = np.abs(ds.v).max().values
-        
-    scale = np.linspace(0.0, +1, levels)
-    cf = axis.contourf(x, y, v/V, cmap=cmap, levels=scale)
-    axis.set_title(f'Absolute Velocity $v$, | $V = {V:.1e}$')
+    uy = ds.uy.isel(time=time).values
+    Uy = np.abs(ds.uy).max().values
+    scale = np.linspace(-Uy, +Uy, levels)
+    cf = axis.contourf(x, y, uy, cmap=cmap, levels=scale)
+    axis.set_title(f'Meridional Velocity $u_y$, | $U_y = {Uy:.1e}$')
     axis.set_xlabel('X')
     axis.set_ylabel('Y')
     return cf
 
-def plot_zonal_velocity(ds, axis, t_idx, x0 = None, y0 = None, cmap='cmo.balance', levels=50):
+def plot_stream_function(ds, axis, time=-1, cmap='cmo.delta', levels=50):
     x = ds.x.values
     y = ds.y.values
-    if t_idx is None:
-        ux = ds.ux.mean(dim='time')
-        V = np.abs(ds.v.mean(dim='time')).max().values
-    else:
-        ux = ds.ux.isel(time=t_idx)
-        V = np.abs(ds.v).max().values
-
-    scale = np.linspace(-1, +1, levels)
-    cf = axis.contourf(x, y, ux/V, cmap=cmap, levels=scale)
-    if x0 is not None:
-        axis.axvline(x[x0], color='grey', linestyle='--')
-    if y0 is not None:
-        axis.axhline(y[y0], color='grey', linestyle='--')
-
-    axis.set_title(f'Zonal Velocity $u_x$, | $V = {V:.1e}$')
-    axis.set_xlabel('X')
-    axis.set_ylabel('Y')
-    return cf
-
-def plot_meridional_velocity(ds, axis, t_idx, cmap='cmo.balance', levels=50):
-    x = ds.x.values
-    y = ds.y.values
-    if t_idx is None:
-        uy = ds.uy.mean(dim='time')
-        V = np.abs(ds.v.mean(dim='time')).max().values
-    else:
-        uy = ds.uy.isel(time=t_idx)
-        V = np.abs(ds.v).max().values
-
-    scale = np.linspace(-1, +1, levels)
-    cf = axis.contourf(x, y, uy/V, cmap=cmap, levels=scale)
-    axis.set_title(f'Meridional Velocity $u_y$, | $V = {V:.1e}$')
-    axis.set_xlabel('X')
-    axis.set_ylabel('Y')
-    return cf
-
-def plot_stream_function(ds, axis, t_idx, cmap='cmo.delta', levels=50):
-    x = ds.x.values
-    y = ds.y.values
-    if t_idx is None:
-        p = ds.p.mean(dim='time')
-        P = np.abs(p).max().values
-    else:
-        p = ds.p.isel(time=t_idx)
-        P = np.abs(ds.p).max().values
-    
-    scale = np.linspace(-1, +1, levels)
-    cf = axis.contourf(x, y, p/P, cmap=cmap, levels=scale)
+    p = ds.p.isel(time=time).values
+    P = np.abs(ds.p).max().values
+    scale = np.linspace(-P, +P, levels)
+    cf = axis.contourf(x, y, p, cmap=cmap, levels=scale)
     axis.set_title(f'Stream Function $\\psi$ | $\\Psi = {P:.1e}$')
     axis.set_xlabel('X')
     axis.set_ylabel('Y')
     return cf
 
-def plot_energy_field(ds, axis, t_idx, cmap='cmo.dense', levels=50):
+###########
+# Densities
+###########
+
+def plot_energy_density(ds, axis, time=-1, cmap='cmo.dense', logmin=-6, logmax=0):
     x = ds.x.values
     y = ds.y.values
-    if t_idx is None:
-        e = ds.e.mean(dim='time')
-        E = np.abs(e).max().values
-    else:
-        e = ds.e.isel(time=t_idx)
-        E = np.abs(ds.e).max().values
+    e = ds.e.isel(time=time).values
+    E = np.abs(ds.e).max().values
+    norm = LogNorm(vmin=10**(logmin) * E, vmax=10**(logmax) * E)
+    mesh = axis.pcolormesh(x, y, e, cmap=cmap, norm=norm)
+    axis.set_title('Energy Density $E_{xy}$' +f' | $E = {E:.1e}$')
+    axis.set_xlabel('X')
+    axis.set_ylabel('Y')
+    return mesh
+    
+def plot_enstrophy_density(ds, axis, time=-1, cmap='cmo.deep', logmin=-6, logmax=0):
+    x = ds.x.values
+    y = ds.y.values
+    z = ds.z.isel(time=time).values
+    Z = np.abs(ds.z).max().values
+    norm = LogNorm(vmin=10**(logmin) * Z, vmax=10**(logmax) * Z)
+    mesh = axis.pcolormesh(x, y, z, cmap=cmap, norm=norm)
+    axis.set_title('Enstrophy Density $Z_{xy}$' + f' | $Z = {Z:.1e}$')
+    axis.set_xlabel('X')
+    axis.set_ylabel('Y')
+    return mesh
 
-    scale = np.linspace(-4, 0, levels)
-    cf = axis.contourf(x, y, np.log10(e/E), cmap=cmap, levels=scale)
-    axis.set_title(f'Energy Field $\\log e$ | $E = {E:.1e}$')
+############
+# Indicators
+############
+
+def plot_absolute_velocity(ds, axis, time=-1, cmap='cmo.speed', levels=50):
+    x = ds.x.values
+    y = ds.y.values
+    v = ds.v.isel(time=time).values
+    V = np.abs(ds.v).max().values
+    scale = np.linspace(0, +V, levels)
+    cf = axis.contourf(x, y, v, cmap=cmap, levels=scale)
+    axis.set_title(f'Absolute Velocity $v$ | $V = {V:.1e}$')
     axis.set_xlabel('X')
     axis.set_ylabel('Y')
     return cf
 
-def plot_enstrophy_field(ds, axis, t_idx, cmap='cmo.deep', levels=50):
+def plot_potential_vorticity(ds, axis, time=-1, cmap='cmo.curl', levels=50):
     x = ds.x.values
     y = ds.y.values
-    if t_idx is None:
-        z = ds.z.mean(dim='time')
-        Z = np.abs(z).max().values
-    else:
-        z = ds.z.isel(time=t_idx)
-        Z = np.abs(ds.z).max().values
-
-    scale = np.linspace(-4, 0, levels)
-    cf = axis.contourf(x, y, np.log10(z/Z), cmap=cmap, levels=scale)
-    axis.set_title(f'Enstrophy Field $\\log z$ | $Z = {Z:.1e}$')
+    qp = ds.qp.isel(time=time).values
+    Qp = np.abs(ds.qp).max().values
+    scale = np.linspace(-Qp, +Qp, levels)
+    cf = axis.contourf(x, y, qp, cmap=cmap, levels=scale)
+    axis.set_title(f'Potential Vorticity $q_p$ | $Q_p = {Qp:.1e}$')
     axis.set_xlabel('X')
     axis.set_ylabel('Y')
     return cf
 
-def plot_x_velocity(ds, axis, t_idx, y0 = 0, color=BLUE):
-    n_grid = len(ds.x.values)
+#############
+# Mean Fields
+#############
+
+def plot_average_zonal_vorticity(ds, axis, time=-1):
     x = ds.x.values
     y = ds.y.values
-    uy = ds.uy.isel(time=t_idx)
-    uy = uy.isel(y=y0)
-    V = np.abs(ds.v).max().values
-    vy = uy/V
-
-    plot = axis.plot(x, vy, color='black', lw=0.5)
-    axis._fill_between_x_or_y("x", x, 0, vy, where=(vy > 0), color='red', alpha=0.5)
-    axis._fill_between_x_or_y("x", x, 0, vy, where=(vy < 0), color='blue', alpha=0.5)
+    qz = ds.Qz.isel(time=time).values
+    Qz = np.abs(ds.Qz).max().values
+    plot = axis.plot(qz, y, color='black', lw=0.5)
+    axis.fill_betweenx(y, 0, qz, where=(qz > 0), color='red', alpha=0.5)
+    axis.fill_betweenx(y, 0, qz, where=(qz < 0), color='green', alpha=0.5)
     axis.axvline(0.0, color='black', linestyle='--', label='zero')
-
-    axis.set_title(f'Velocity Along Y axis $v_y$ | $V = {V:.1e}$')
-    axis.set_xlabel('$v_y$')
-    axis.set_ylabel('$y$')
-    axis.set_xlim(0, 2*np.pi)
-    axis.set_ylim(-1, 1)
-    return plot
-
-
-def plot_y_velocity(ds, axis, t_idx, x0 = 0, color=BLUE):
-    n_grid = len(ds.x.values)
-    y = ds.y.values
-    ux = ds.ux.isel(time=t_idx)
-    ux = ux.isel(x=x0)
-    V = np.abs(ds.v).max().values
-    vx = ux/V
-
-    plot = axis.plot(vx, y, color='black', lw=0.5)
-    axis.fill_betweenx(y, 0, vx, where=(vx > 0), color='red', alpha=0.5)
-    axis.fill_betweenx(y, 0, vx, where=(vx < 0), color='blue', alpha=0.5)
-    axis.axvline(0.0, color='black', linestyle='--', label='zero')
-
-    axis.set_title(f'Velocity Along X axis $v_x$ | $V = {V:.1e}$')
-    axis.set_xlabel('$x$')
-    axis.set_ylabel('$v_x$')
-    axis.set_xlim(-1, 1)
+    axis.set_title(f'Average zonal vorticity $q_z$ | $Q_z = {Qz:.1e}$')
+    axis.set_xlabel('$q_z$')
+    axis.set_ylabel('Y')
+    axis.set_xlim(-Qz, Qz)
     axis.set_ylim(0, 2*np.pi)
     return plot
 
-def plot_energy_spectrum(ds, axis, t_idx, cmap='cmo.dense', levels=100):
-    n_grid = ds.attrs['grid.n_grid']
-    A_f = ds.attrs['model.af']
+def plot_average_meridional_vorticity(ds, axis, time=-1):
+    x = ds.x.values
+    y = ds.y.values
+    qm = ds.Qm.isel(time=time).values
+    Qm = np.abs(ds.Qm).max().values
+    plot = axis.plot(x, qm, color='black', lw=0.5)
+    axis._fill_between_x_or_y("x", x, 0, qm, where=(qm > 0), color='red', alpha=0.5)
+    axis._fill_between_x_or_y("x", x, 0, qm, where=(qm < 0), color='green', alpha=0.5)
+    axis.axvline(0.0, color='black', linestyle='--', label='zero')
+    axis.set_title(f'Average meridional vorticity $q_m$ | $Q_m = {Qm:.1e}$')
+    axis.set_xlabel('X')
+    axis.set_ylabel('$q_m$')
+    axis.set_xlim(0, 2*np.pi)
+    axis.set_ylim(-Qm, Qm)
+    return plot
+
+def plot_average_zonal_velocity(ds, axis, time=-1):
+    x = ds.x.values
+    y = ds.y.values
+    uz = ds.Uz.isel(time=time).values
+    Uz = np.abs(ds.Uz).max().values
+    plot = axis.plot(uz, y, color='black', lw=0.5)
+    axis.fill_betweenx(y, 0, uz, where=(uz > 0), color='red', alpha=0.5)
+    axis.fill_betweenx(y, 0, uz, where=(uz < 0), color='blue', alpha=0.5)
+    axis.axvline(0.0, color='black', linestyle='--', label='zero')
+    axis.set_title(f'Average zonal velocity $u_z$ | $U_z = {Uz:.1e}$')
+    axis.set_xlabel('$u_z$')
+    axis.set_ylabel('Y')
+    axis.set_xlim(-Uz, Uz)
+    axis.set_ylim(0, 2*np.pi)
+    return plot
+
+def plot_average_meridional_velocity(ds, axis, time=-1):
+    x = ds.x.values
+    y = ds.y.values
+    um = ds.Um.isel(time=time).values
+    Um = np.abs(ds.Um).max().values
+    plot = axis.plot(x, um, color='black', lw=0.5)
+    axis._fill_between_x_or_y("x", x, 0, um, where=(um > 0), color='red', alpha=0.5)
+    axis._fill_between_x_or_y("x", x, 0, um, where=(um < 0), color='blue', alpha=0.5)
+    axis.axvline(0.0, color='black', linestyle='--', label='zero')
+    axis.set_title(f'Average meridional velocity $u_m$ | $U_m = {Um:.1e}$')
+    axis.set_xlabel('X')
+    axis.set_ylabel('$u_m$')
+    axis.set_xlim(0, 2*np.pi)
+    axis.set_ylim(-Um, Um)
+    return plot
+
+############################
+# Energy & Enstrophy Spectra
+############################
+
+def plot_energy_spectral_density(ds, axis, time=-1, cmap='cmo.dense', logmin=-6, logmax=0):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
     k_f = ds.attrs['model.kf']
-    r_ek = ds.attrs['model.rek']
-    beta = ds.attrs['model.beta']
-    epsilon = A_f**2/k_f**2
-
-    k_nu = 1/3 * n_grid
-    k_b = (beta**3/epsilon)**(1/5)
-    k_r = (n_grid * r_ek*beta**2/epsilon)**(1/4)
-    
-    theta = np.linspace(-np.pi/2, np.pi/2, 1000)
-    k_bx = k_b * (np.cos(theta))**(8/5)
-    k_by = k_b * np.sin(theta) * (np.cos(theta))**(3/5)
-
     kx = ds.kx.values
     ky = ds.ky.values
-    if t_idx is None:
-        eh = ds.eh.mean(dim='time')
-        Eh = np.abs(eh).max().values
-    else:
-        eh = ds.eh.isel(time=t_idx)
-        Eh = np.abs(ds.eh).max().values
-        
-    norm = Normalize(vmin=-6.0, vmax=1.0)
-    mesh = axis.pcolormesh(kx, ky, np.log10(eh/Eh), cmap=cmap, norm=norm)
-    axis.set_title(f'Energy Spectrum $\\hat e$ | $ \\hat E = {Eh:.1e}$')
-    axis.set_xlabel('Kx')
-    axis.set_ylabel('Ky')
-
-    axis.add_patch(patches.Circle((0, 0), radius=k_nu, edgecolor='green', facecolor='none', linestyle='--', label='viscosity'))
+    eh = ds.eh.isel(time=time).values
+    Eh = np.abs(ds.eh).max().values 
+    norm = LogNorm(vmin=10**(logmin) * Eh, vmax=10**(logmax) * Eh)
+    mesh = axis.pcolormesh(kx, ky, eh, cmap=cmap, norm=norm)
+    axis.set_title('Energy Spectral Density $\\hat E_{xy}$' + f' | $ \\hat E = {Eh:.1e}$')
     axis.add_patch(patches.Circle((0, 0), radius=k_f,  edgecolor='yellow', facecolor='none', linestyle='--', label='forcing'))
-    if beta != 0.0:
-        axis.add_patch(patches.Circle((0, 0), radius=k_r,  edgecolor='red', facecolor='none', linestyle='--', label='drag'))
-        axis.plot(+k_bx, k_by, color='cyan', linestyle='--', linewidth=1, label='beta')
-        axis.plot(-k_bx, k_by, color='cyan', linestyle='--', linewidth=1)
+    axis.add_patch(patches.Circle((0, 0), radius=k_nu, edgecolor='green', facecolor='none', linestyle='--', label='viscosity'))
+    axis.set_xlabel('$K_x$')
+    axis.set_ylabel('$K_y$')
+    axis.set_xlim(-k_nu*1.2, k_nu*1.2)
+    axis.set_ylim(-k_nu*1.2, k_nu*1.2)
     axis.legend()
     return mesh
 
-def plot_radial_energy_spectrum(ds, axis, t_idx, color=BLUE):
-    n_grid = ds.attrs['grid.n_grid']
-    A_f = ds.attrs['model.af']
+def plot_enstrophy_spectral_density(ds, axis, time=-1, cmap='cmo.deep', logmin=-6, logmax=0):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
     k_f = ds.attrs['model.kf']
-    r_ek = ds.attrs['model.rek']
-    beta = ds.attrs['model.beta']
-    epsilon = A_f**2/k_f**2
+    kx = ds.kx.values
+    ky = ds.ky.values
+    zh = ds.zh.isel(time=time).values
+    Zh = np.abs(ds.zh).max().values 
+    norm = LogNorm(vmin=10**(logmin) * Zh, vmax=10**(logmax) * Zh)
+    mesh = axis.pcolormesh(kx, ky, zh, cmap=cmap, norm=norm)
+    axis.set_title('Enstrophy Spectral Density $\\hat Z_{xy}$' + f' | $ \\hat Z = {Zh:.1e}$')
+    axis.add_patch(patches.Circle((0, 0), radius=k_f,  edgecolor='yellow', facecolor='none', linestyle='--', label='forcing'))
+    axis.add_patch(patches.Circle((0, 0), radius=k_nu, edgecolor='green', facecolor='none', linestyle='--', label='viscosity'))
+    axis.set_xlabel('$K_x$')
+    axis.set_ylabel('$K_y$')
+    axis.set_xlim(-k_nu*1.2, k_nu*1.2)
+    axis.set_ylim(-k_nu*1.2, k_nu*1.2)
+    axis.legend()
+    return mesh
 
-    k_nu = 1/3 * n_grid
-    k_b = (beta**3/epsilon)**(1/5)
-    k_r = (n_grid * r_ek*beta**2/epsilon)**(1/4)
+def plot_directional_energy_spectral_density(ds, axis, time=-1, logmin=-8, logmax=1, relpeak = 0.7, local=False):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
+    k_f = ds.attrs['model.kf']
+    kx = ds.kx.values
+    ky = ds.ky.values
+    kr = ds.kr.values
+    Ehr = ds.Ehr.isel(time=time).values
+    EEhr = np.abs(ds.Ehr).max().values
+    cutoff_m5 = np.logical_and(kx>=k_f, kx<k_nu)
+    cutoff_m5p3 = np.logical_and(kx<=k_f, kx>=1.0)
+    km5 = (kx[cutoff_m5]/k_f)**(-5)
+    km5p3 = (kx[cutoff_m5p3]/k_f)**(-5/3) 
+    loglog = axis.loglog(kr, Ehr, color='black', label='radial')
+    if local:
+        Ehz = ds.Ehz.isel(time=time).values
+        Ehm = ds.Ehm.isel(time=time).values
+        EEhz = np.abs(ds.Ehz).max().values
+        EEhm = np.abs(ds.Ehm).max().values
 
-    k = ds.k.values
-    if t_idx is None:
-        Ehr = ds.Ehr.mean(dim='time')
-        EEhr = np.abs(Ehr).max().values
+        EEh = np.max([EEhr, EEhm, EEhz])
+        Ef = Ehz[np.argmin(np.abs(kx - k_f))] 
+        loglog = axis.loglog(ky, Ehm, color=BLUE, label='meridional')
+        loglog = axis.loglog(kx, Ehz, color=RED, label='zonal')
+        axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+        loglog = axis.loglog(kx[cutoff_m5p3], relpeak * Ef*km5p3, color=YELLOW, label='k^-5/3')
+        axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+        loglog = axis.loglog(kx[cutoff_m5], relpeak * Ef*km5, color=GREEN, label='k^-5')
     else:
-        Ehr = ds.Ehr.isel(time=t_idx)
-        EEhr = np.abs(ds.Ehr).max().values
+        EEh = EEhr
+        Ef = Ehr[np.argmin(np.abs(kr - k_f))]
+        axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+        loglog = axis.loglog(kx[cutoff_m5p3], relpeak * Ef*km5p3, color=YELLOW, label='k^-5/3')
+        axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+        loglog = axis.loglog(kx[cutoff_m5], relpeak * Ef*km5, color=GREEN, label='k^-5')
 
-    loglog = axis.loglog(k, Ehr/EEhr, color=color)
-    axis.set_title(f'Radial Energy Spectrum $\\hat e_r$ | $ \\hat E_r = {EEhr:.1e}$')
+    axis.set_title('Directional Energy Spectral Density $\\hat E_{D}$' + f' | $ \\hat E = {EEh:.1e}$')
     axis.set_xlabel('k')
     axis.set_ylabel('E(k)')
-
-    axis.axvline(k_nu, color='green', linestyle='--', label='viscosity')
-    axis.axvline(k_f, color='yellow', linestyle='--', label='forcing')
-    if beta != 0.0:
-        axis.axvline(k_r, color='red', linestyle='--', label='drag')
-        axis.axvline(k_b, color='cyan', linestyle='--', label='beta')
-    axis.set_ylim(1e-6, 1e1)
+    axis.set_ylim(EEh * 10**(logmin), EEh * 10**(logmax))
     axis.grid(True)
     axis.legend()
     return loglog
 
-def plot_polarized_energy_spectrum(ds, axis, t_idx, color=BLUE):
-    n_grid = ds.attrs['grid.n_grid']
-    A_f = ds.attrs['model.af']
+def plot_directional_enstrophy_spectral_density(ds, axis, time=-1, logmin=-4, logmax=1, relpeak=0.7, local=False):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
     k_f = ds.attrs['model.kf']
-    r_ek = ds.attrs['model.rek']
-    beta = ds.attrs['model.beta']
-    epsilon = A_f**2/k_f**2
-
-    k_nu = 1/3 * n_grid
-    k_b = (beta**3/epsilon)**(1/5)
-    k_r = (n_grid * r_ek*beta**2/epsilon)**(1/4)
-
     kx = ds.kx.values
     ky = ds.ky.values
-    if t_idx is None:
-        Ehx = ds.Ehx.mean(dim='time')
-        Ehy = ds.Ehy.mean(dim='time')
-        EEhx = np.abs(Ehx).max().values
-        EEhy = np.abs(Ehy).max().values
+    kr = ds.kr.values
+    Zhr = ds.Zhr.isel(time=time).values
+    ZZhr = np.abs(ds.Zhr).max().values
+    cutoff_m5 = np.logical_and(kx>=k_f, kx<k_nu)
+    cutoff_m5p3 = np.logical_and(kx<=k_f, kx>=1.0)
+    km5 = (kx[cutoff_m5]/k_f)**(-3)
+    km5p3 = (kx[cutoff_m5p3]/k_f)**(1/3) 
+    loglog = axis.loglog(kr, Zhr, color='black', label='radial')
+    if local:
+        Zhz = ds.Zhz.isel(time=time).values
+        Zhm = ds.Zhm.isel(time=time).values
+        ZZhz = np.abs(ds.Zhz).max().values
+        ZZhm = np.abs(ds.Zhm).max().values
+
+        ZZh = np.max([ZZhr, ZZhz, ZZhm])
+        Zf = Zhz[np.argmin(np.abs(kx - k_f))]
+        loglog = axis.loglog(ky, Zhm, color=BLUE, label='meridional')
+        loglog = axis.loglog(kx, Zhz, color=RED, label='zonal')
+        axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+        loglog = axis.loglog(kx[cutoff_m5p3], relpeak * Zf*km5p3, color=YELLOW, label='k^1/3')
+        axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+        loglog = axis.loglog(kx[cutoff_m5], relpeak * Zf*km5, color=GREEN, label='k^-3')
     else:
-        Ehx = ds.Ehx.isel(time=t_idx)
-        Ehy = ds.Ehy.isel(time=t_idx)
-        EEhx = np.abs(ds.Ehx).max().values
-        EEhy = np.abs(ds.Ehy).max().values
+        ZZh = ZZhr
+        Zf = Zhr[np.argmin(np.abs(kr - k_f))]
+        axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+        loglog = axis.loglog(kx[cutoff_m5p3], relpeak * Zf*km5p3, color=YELLOW, label='k^1/3')
+        axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+        loglog = axis.loglog(kx[cutoff_m5], relpeak * Zf*km5, color=GREEN, label='k^-3')
 
-    EEh = max(EEhx, EEhy)
-    loglog = axis.loglog(kx, Ehx/EEh, color=RED, label='zonal (kx)')
-    loglog = axis.loglog(ky, Ehy/EEh, color=BLUE, label='meridional (ky)')
-
-    axis.set_title(f'Polarized Fourier Spectrum $\\hat e_p$ | $ \\hat E_p = {EEhy:.1e}$')
+    axis.set_title('Directional Enstrophy Spectral Density $\\hat Z_{D}$' + f' | $ \\hat Z = {ZZh:.1e}$')
     axis.set_xlabel('k')
-    axis.set_ylabel('E(k)')
-
-    axis.axvline(k_nu, color='green', linestyle='--', label='viscosity')
-    axis.axvline(k_f, color='yellow', linestyle='--', label='forcing')
-    if beta != 0.0:
-        axis.axvline(k_r, color='red', linestyle='--', label='drag')
-        axis.axvline(k_b, color='cyan', linestyle='--', label='beta')
-    axis.set_ylim(1e-6, 1e1)
+    axis.set_ylabel('Z(k)')
+    axis.set_ylim(ZZh * 10**(logmin), ZZh * 10**(logmax))
     axis.grid(True)
     axis.legend()
     return loglog
 
-def plot_energy_zonal_scalogram(ds, axis, t_idx, cmap='cmo.dense', levels=100):
-    kx = ds.kx.values
-    y = ds.y.values
-    if t_idx is None:
-        ehx = ds.ehx.mean(dim='time')
-        Ehx = np.abs(ehx).max().values
-    else:
-        ehx = ds.ehx.isel(time=t_idx)
-        Ehx = np.abs(ds.ehx).max().values
-        
-    norm = Normalize(vmin=-6.0, vmax=1.0)
-    mesh = axis.pcolormesh(kx, y, np.log10(ehx/Ehx), cmap=cmap, norm=norm)
-    axis.set_title(f'Zonal Fourier Spectrum $\\hat e_z$ | $ \\hat E_z = {Ehx:.1e}$')
-    axis.set_xlabel('Kx')
-    axis.set_ylabel('Y')
-    axis.set_xscale('log')
-    return mesh
+#############################
+# Energy & Enstrophy Transfer
+#############################
 
-def plot_energy_meridional_scalogram(ds, axis, t_idx, cmap='cmo.dense', levels=100):
-    x = ds.x.values
-    ky = ds.ky.values
-    if t_idx is None:
-        ehy = ds.ehy.mean(dim='time')
-        Ehy = np.abs(ehy).max().values
-    else:
-        ehy = ds.ehy.isel(time=t_idx)
-        Ehy = np.abs(ds.ehy).max().values
-        
-    norm = Normalize(vmin=-6.0, vmax=1.0)
-    mesh = axis.pcolormesh(x, ky, np.log10(ehy/Ehy), cmap=cmap, norm=norm)
-    axis.set_title(f'Meridional Fourier Spectrum $\\hat e_m$ | $ \\hat E_m = {Ehy:.1e}$')
-    axis.set_xlabel('X')
-    axis.set_ylabel('Ky')
-    axis.set_yscale('log')
-    return mesh
-
-def plot_energy_swt_field(ds, axis, t_idx, s_idx=None, cmap='cmo.dense', levels=50, swt=None):
-    if s_idx is None:
-        if swt == 0:
-            ds = ds.sum(dim='s')
-            J = 'A'
-        else:
-            ds = ds.isel(s=-swt)
-            J = round(np.log(ds.s.values)/np.log(2))
-    else:
-        ds = ds.isel(s=s_idx)
-        J = round(np.log(ds.s.values)/np.log(2))
-
-    x = ds.x.values
-    y = ds.y.values
-
-    if t_idx is None:
-        ew = ds.ew.mean(dim='time')
-        Ew = np.abs(ew).max().values
-    else:
-        ew = ds.ew.isel(time=t_idx)
-        Ew = np.abs(ds.ew).max().values
-
-    scale = np.linspace(-4, 0, levels)
-    cf = axis.contourf(x, y, np.log10(ew/Ew), cmap=cmap, levels=scale)
-    axis.set_title(f'Energy Field [J = {J}] $\\log e_{J}$ | $E_{J} = {Ew:.1e}$')
-    axis.set_xlabel('X')
-    axis.set_ylabel('Y')
-    return cf
-
-def plot_energy_swt_zonal_scalogram(ds, axis, t_idx, s_idx=None, cmap='cmo.dense', levels=100):
-    if s_idx is None:
-        ds = ds.mean(dim='x')
-    else:
-        ds = ds.isel(x=s_idx)
-
-    # kx = ds.attrs['grid.n_grid']/ds.s.values
-    kx = 2 * np.pi/ds.s.values
-    y = ds.y.values
-    if t_idx is None:
-        ewh = ds.ewh.mean(dim='time')
-        Ewh = np.abs(ewh).max().values
-    else:
-        ewh = ds.ewh.isel(time=t_idx)
-        Ewh = np.abs(ds.ewh).max().values
-        
-    norm = Normalize(vmin=-6.0, vmax=1.0)
-    mesh = axis.pcolormesh(kx, y, np.log10(ewh/Ewh), cmap=cmap, norm=norm, shading='nearest')
-    axis.set_title(f'Zonal Wavelet Spectrum $\\hat e_z$ | $ \\hat E_z = {Ewh:.1e}$')
-    axis.set_xlabel('Kx')
-    axis.set_ylabel('Y')
-    axis.set_xscale('log')
-    return mesh
-
-def plot_energy_swt_meridional_scalogram(ds, axis, t_idx, s_idx=None, cmap='cmo.dense', levels=100):
-    if s_idx is None:
-        ds = ds.mean(dim='y')
-    else:
-        ds = ds.isel(y=s_idx)
-
-    x = ds.x.values
-    # ky = ds.attrs['grid.n_grid']/ds.s.values
-    ky = 2 * np.pi/ds.s.values
-    if t_idx is None:
-        ewv = ds.ewv.mean(dim='time')
-        Ewy = np.abs(ewv).max().values
-    else:
-        ewv = ds.ewv.isel(time=t_idx)
-        Ewy = np.abs(ds.ewv).max().values
-        
-    norm = Normalize(vmin=-6.0, vmax=1.0)
-    mesh = axis.pcolormesh(x, ky, np.log10(ewv/Ewy).T, cmap=cmap, norm=norm)
-    axis.set_title(f'Meridional Wavelet Spectrum $\\hat e_m$ | $ \\hat E_m = {Ewy:.1e}$')
-    axis.set_xlabel('X')
-    axis.set_ylabel('Ky')
-    axis.set_yscale('log')
-    return mesh
-
-def plot_polarized_swt_energy_spectrum(ds, axis, t_idx, color=BLUE):
-    n_grid = ds.attrs['grid.n_grid']
-    A_f = ds.attrs['model.af']
+def plot_energy_spectral_transfer(ds, axis, time=-1, cmap='cmo.balance', logmax=0):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
     k_f = ds.attrs['model.kf']
-    r_ek = ds.attrs['model.rek']
-    beta = ds.attrs['model.beta']
-    epsilon = A_f**2/k_f**2
+    kx = ds.kx.values
+    ky = ds.ky.values
+    epsh = ds.epsh.isel(time=time).values
+    Epsh = np.abs(ds.epsh).max().values 
+    norm = Normalize(vmin=-10**(logmax) * Epsh, vmax=10**(logmax) * Epsh)
+    mesh = axis.pcolormesh(kx, ky, epsh, cmap=cmap, norm=norm)
+    axis.set_title('Energy Spectral Transfer $\\hat \\varepsilon_{xy}$' + f' | $ \\hat \\varepsilon = {Epsh:.1e}$')
+    axis.add_patch(patches.Circle((0, 0), radius=k_f,  edgecolor='yellow', facecolor='none', linestyle='--', label='forcing'))
+    axis.add_patch(patches.Circle((0, 0), radius=k_nu, edgecolor='green', facecolor='none', linestyle='--', label='viscosity'))
+    axis.set_xlabel('$K_x$')
+    axis.set_ylabel('$K_y$')
+    axis.set_xlim(-k_nu*1.2, k_nu*1.2)
+    axis.set_ylim(-k_nu*1.2, k_nu*1.2)
+    axis.legend()
+    return mesh
 
-    k_nu = 1/3 * n_grid
-    k_b = (beta**3/epsilon)**(1/5)
-    k_r = (n_grid * r_ek*beta**2/epsilon)**(1/4)
+def plot_enstrophy_spectral_transfer(ds, axis, time=-1, cmap='cmo.curl', logmax=0):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
+    k_f = ds.attrs['model.kf']
+    kx = ds.kx.values
+    ky = ds.ky.values
+    etah = ds.etah.isel(time=time).values
+    Etah = np.abs(ds.etah).max().values
+    norm = Normalize(vmin=-10**(logmax) * Etah, vmax=10**(logmax) * Etah)
+    mesh = axis.pcolormesh(kx, ky, etah, cmap=cmap, norm=norm)
+    axis.set_title('Enstrophy Spectral Transfer $\\hat \\eta_{xy}$' + f' | $ \\hat \\eta = {Etah:.1e}$')
+    axis.add_patch(patches.Circle((0, 0), radius=k_f,  edgecolor='yellow', facecolor='none', linestyle='--', label='forcing'))
+    axis.add_patch(patches.Circle((0, 0), radius=k_nu, edgecolor='green', facecolor='none', linestyle='--', label='viscosity'))
+    axis.set_xlabel('$K_x$')
+    axis.set_ylabel('$K_y$')
+    axis.set_xlim(-k_nu*1.2, k_nu*1.2)
+    axis.set_ylim(-k_nu*1.2, k_nu*1.2)
+    axis.legend()
+    return mesh
 
-    # kx = ds.kx.values
-    # ky = ds.ky.values
-    kx = 2 * np.pi/ds.s.values
-    ky = 2 * np.pi/ds.s.values
-
-    if t_idx is None:
-        Ewh = ds.Ewh.mean(dim='time')
-        Ewv = ds.Ewv.mean(dim='time')
-        EEwh = np.abs(Ewh).max().values
-        EEwv = np.abs(Ewv).max().values
+def plot_directional_energy_spectral_transfer(ds, axis, time=-1, logmax=1, local=False):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
+    k_f = ds.attrs['model.kf']
+    kx = ds.kx.values
+    ky = ds.ky.values
+    kr = ds.kr.values
+    Epshr = ds.Epshr.isel(time=time).values
+    EEpshr = np.abs(ds.Epshr).max().values
+    loglog = axis.plot(kr, Epshr, color='black', label='radial')
+    if local:
+        Epshz = ds.Epshz.isel(time=time).values
+        Epshm = ds.Epshm.isel(time=time).values
+        EEpshz = np.abs(ds.Epshz).max().values
+        EEpshm = np.abs(ds.Epshm).max().values
+        loglog = axis.plot(ky, Epshm, color=BLUE, label='meridional')
+        loglog = axis.plot(kx, Epshz, color=RED, label='zonal')
+        EEpsh = np.max([EEpshr, EEpshm, EEpshz])
     else:
-        Ewh = ds.Ewh.isel(time=t_idx)
-        Ewv = ds.Ewv.isel(time=t_idx)
-        EEwh = np.abs(ds.Ewh).max().values
-        EEwv = np.abs(ds.Ewv).max().values
+        EEpsh = EEpshr
+    
+    axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+    axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
 
-    EEw = max(EEwh, EEwv)
-
-    loglog = axis.loglog(kx, Ewh/EEw, color=RED, label='zonal (kx)')
-    loglog = axis.loglog(ky, Ewv/EEw, color=BLUE, label='meridional (ky)')
-
-    axis.set_title(f'Polarized Wavelet Spectrum $\\hat e_p$ | $ \\hat E_p = {EEwh:.1e}$')
+    axis.set_title('Directional Energy Spectral Transfer $\\hat \\varepsilon_{D}$' + f' | $ \\hat \\varepsilon = {EEpsh:.1e}$')
     axis.set_xlabel('k')
-    axis.set_ylabel('E(k)')
+    axis.set_ylabel('$\\varepsilon(k)$')
+    axis.set_xscale('log')
+    axis.set_ylim(- EEpsh * 10**(logmax), EEpsh * 10**(logmax))
+    axis.grid(True)
+    axis.legend()
+    return loglog
 
-    axis.axvline(k_nu, color='green', linestyle='--', label='viscosity')
-    axis.axvline(k_f, color='yellow', linestyle='--', label='forcing')
-    if beta != 0.0:
-        axis.axvline(k_r, color='red', linestyle='--', label='drag')
-        axis.axvline(k_b, color='cyan', linestyle='--', label='beta')
-    axis.set_ylim(1e-6, 1e1)
+
+def plot_directional_enstrophy_spectral_transfer(ds, axis, time=-1, logmax=1, local=False):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
+    k_f = ds.attrs['model.kf']
+    kx = ds.kx.values
+    ky = ds.ky.values
+    kr = ds.kr.values
+    Etahr = ds.Etahr.isel(time=time).values
+    EEtahr = np.abs(ds.Etahr).max().values
+    loglog = axis.plot(kr, Etahr, color='black', label='radial')
+    if local:
+        Etahz = ds.Etahz.isel(time=time).values
+        Etahm = ds.Etahm.isel(time=time).values
+        EEtahz = np.abs(ds.Etahz).max().values
+        EEtahm = np.abs(ds.Etahm).max().values
+        loglog = axis.plot(ky, Etahm, color=BLUE, label='meridional')
+        loglog = axis.plot(kx, Etahz, color=RED, label='zonal')
+        EEtah = np.max([EEtahr, EEtahm, EEtahz])
+    else:
+        EEtah = EEtahr
+    
+    axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+    axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+
+    axis.set_title('Directional Enstrophy Spectral Transfer $\\hat \\eta_{D}$' + f' | $ \\hat \\eta = {EEtah:.1e}$')
+    axis.set_xlabel('k')
+    axis.set_ylabel('$\\eta(k)$')
+    axis.set_xscale('log')
+    axis.set_ylim(- EEtah * 10**(logmax), EEtah * 10**(logmax))
     axis.grid(True)
     axis.legend()
     return loglog
 
 PLOTS = {
     'q': plot_relative_vorticity,
-    'qp': plot_potential_vorticity,
-    'v': plot_absolute_velocity,
     'ux': plot_zonal_velocity,
     'uy': plot_meridional_velocity,
-    'vx': plot_x_velocity,
-    'vy': plot_y_velocity,
-    'p': plot_stream_function, 
-    'e': plot_energy_field,
-    'eh': plot_energy_spectrum,
-    'ehx': plot_energy_zonal_scalogram,
-    'ehy': plot_energy_meridional_scalogram,
-    'Ehr': plot_radial_energy_spectrum,
-    'Ehp': plot_polarized_energy_spectrum,
-    'ew': plot_energy_swt_field,
-    'ewz': plot_energy_swt_zonal_scalogram,
-    'ewm': plot_energy_swt_meridional_scalogram,
-    'Ewp': plot_polarized_swt_energy_spectrum,
+    'p': plot_stream_function,
+    'e': plot_energy_density,
+    'z': plot_enstrophy_density,
+    'v': plot_absolute_velocity,
+    'qp': plot_potential_vorticity,
+    'Qz': plot_average_zonal_vorticity,
+    'Qm': plot_average_meridional_vorticity,
+    'Uz': plot_average_zonal_velocity,
+    'Um': plot_average_meridional_velocity,
+    'eh': plot_energy_spectral_density,
+    'zh': plot_enstrophy_spectral_density,
 }
 
 PLOTS_COLORBAR = {
     'q': True,
-    'qp': True,
-    'v': True,
     'ux': True,
     'uy': True,
-    'vx': False,
-    'vy': False,
     'p': True,
     'e': True,
+    'z': True,
+    'v': True,
+    'qp': True,
+    'Qz': False,
+    'Qm': False,
+    'Uz': False,
+    'Um': False,
     'eh': True,
-    'ehx': True,
-    'ehy': True,
-    'Ehr': False,
-    'Ehp': False,
-    'ew': True,
-    'ewz': True,
-    'ewm': True,
-    'Ewp': False,
+    'zh': True,
 }
 
 FIELDS = {
     'q': 'q',
-    'Q': 'qp',
-    'U': 'v',
     'u': 'ux',
     'v': 'uy',
-    # 'p': 'p',
-    'x': 'vx',
-    'y': 'vy',
+    'p': 'p',
     'e': 'e',
-    'E': 'eh',
-    'Z': 'ehx',
-    'M': 'ehy',
-    'R': 'Ehr',
-    'P': 'Ehp',
-    'w': 'ew',
-    'z': 'ewz',
-    'm': 'ewm',
-    'p': 'Ewp',
+    'z': 'z',
+    'A': 'v',
+    'P': 'qp',
 }

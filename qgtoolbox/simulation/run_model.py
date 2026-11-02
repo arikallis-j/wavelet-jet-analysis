@@ -7,9 +7,10 @@ def epoch_path(path, k_epoch):
     else:
         return None
 
-def make_dataset(model, config = None, data_vars = ['q','ux','uy','p']):
+def make_dataset(model, config = None, data_vars = ['q']):
     ds = model.to_dataset() 
     ds = ds.rename({'u': 'ux', 'v': 'uy'})
+    ds['q'].attrs['long_name'] = 'relative vorticity'
     ds = ds[data_vars].isel(lev=0)
     new_attrs = {}
     if config is not None:
