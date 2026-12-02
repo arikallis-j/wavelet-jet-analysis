@@ -417,6 +417,76 @@ def plot_directional_enstrophy_spectral_transfer(ds, axis, time=-1, logmax=1, lo
     axis.legend()
     return loglog
 
+def plot_directional_energy_spectral_flux(ds, axis, time=-1, logmax=1, local=False):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
+    k_f = ds.attrs['model.kf']
+    kx = ds.kx.values
+    ky = ds.ky.values
+    kr = ds.kr.values
+    Phihr = ds.Epshr.isel(kr=slice(None, None, -1)).cumsum("kr").isel(kr=slice(None, None, -1))
+    Epshr = Phihr.isel(time=time).values
+    EEpshr = np.abs(Phihr).max().values
+    loglog = axis.plot(kr, Epshr, color='black', label='radial')
+    if local:
+        Phihz = ds.Epshz.isel(kx=slice(None, None, -1)).cumsum("kx").isel(kx=slice(None, None, -1))
+        Phihm = ds.Epshm.isel(ky=slice(None, None, -1)).cumsum("ky").isel(ky=slice(None, None, -1))
+        Epshz = Phihz.isel(time=time).values
+        Epshm = Phihm.isel(time=time).values
+        EEpshz = np.abs(Phihz).max().values
+        EEpshm = np.abs(Phihm).max().values
+        loglog = axis.plot(ky, Epshm, color=BLUE, label='meridional')
+        loglog = axis.plot(kx, Epshz, color=RED, label='zonal')
+        EEpsh = np.max([EEpshr, EEpshm, EEpshz])
+    else:
+        EEpsh = EEpshr
+    
+    axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+    axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+
+    axis.set_title('Directional Energy Spectral Flux $\\hat \\varphi_{D}$' + f' | $ \\hat \\varphi = {EEpsh:.1e}$')
+    axis.set_xlabel('k')
+    axis.set_ylabel('$\\varphi(k)$')
+    axis.set_xscale('log')
+    axis.set_ylim(- EEpsh * 10**(logmax), EEpsh * 10**(logmax))
+    axis.grid(True)
+    axis.legend()
+    return loglog
+    
+def plot_directional_enstrophy_spectral_flux(ds, axis, time=-1, logmax=1, local=False):
+    k_nu = 1/3 * ds.attrs['grid.n_grid']
+    k_f = ds.attrs['model.kf']
+    kx = ds.kx.values
+    ky = ds.ky.values
+    kr = ds.kr.values
+    Phihr = ds.Etahr.isel(kr=slice(None, None, -1)).cumsum("kr").isel(kr=slice(None, None, -1))
+    Etahr = Phihr.isel(time=time).values
+    EEtahr = np.abs(Phihr).max().values
+    loglog = axis.plot(kr, Etahr, color='black', label='radial')
+    if local:
+        Phihz = ds.Etahz.isel(kx=slice(None, None, -1)).cumsum("kx").isel(kx=slice(None, None, -1))
+        Phihm = ds.Etahm.isel(ky=slice(None, None, -1)).cumsum("ky").isel(ky=slice(None, None, -1))
+        Etahz = Phihz.isel(time=time).values
+        Etahm = Phihm.isel(time=time).values
+        EEtahz = np.abs(Phihz).max().values
+        EEtahm = np.abs(Phihm).max().values
+        loglog = axis.plot(ky, Etahm, color=BLUE, label='meridional')
+        loglog = axis.plot(kx, Etahz, color=RED, label='zonal')
+        EEtah = np.max([EEtahr, EEtahm, EEtahz])
+    else:
+        EEtah = EEtahr
+    
+    axis.axvline(k_f, color=YELLOW, linestyle='--', label='forcing')
+    axis.axvline(k_nu, color=GREEN, linestyle='--', label='viscosity')
+
+    axis.set_title('Directional Enstrophy Spectral Flux $\\hat \\phi_{D}$' + f' | $ \\hat \\phi = {EEtah:.1e}$')
+    axis.set_xlabel('k')
+    axis.set_ylabel('$\\phi(k)$')
+    axis.set_xscale('log')
+    axis.set_ylim(- EEtah * 10**(logmax), EEtah * 10**(logmax))
+    axis.grid(True)
+    axis.legend()
+    return loglog
+
 PLOTS = {
     'q': plot_relative_vorticity,
     'ux': plot_zonal_velocity,

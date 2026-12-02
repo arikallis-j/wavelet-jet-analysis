@@ -2,7 +2,7 @@ import numpy as np
 import xarray as xr
 import xrft
 
-from .mathematics import *
+from .mathematics import inv_laplasian, gradient, zonal_mean, meridional_mean
 
 ########
 # Fields
@@ -38,21 +38,35 @@ def calc_fields(ds):
 # Densities
 ###########
 
-def compute_energy_density(ds):
-    e = 0.5 * (ds.ux**2 + ds.uy**2)
-    e.attrs['long_name'] = 'energy density'
-    e.attrs['units'] = 'm^2 s^-2 / m^2'
+def compute_energy_field(ds):
+    e = (ds.ux**2 + ds.uy**2) / 2
+    e.attrs['long_name'] = 'energy'
+    e.attrs['units'] = 'm^2 s^-2'
     return e
 
-def compute_enstrophy_density(ds):
-    z = 0.5 * (ds.q**2)
-    z.attrs['long_name'] = 'enstrophy density'
-    z.attrs['units'] = 's^-2 / m^2'
+def compute_enstrophy_field(ds):
+    z = (ds.q**2) / 2
+    z.attrs['long_name'] = 'enstrophy'
+    z.attrs['units'] = 's^-2'
     return z
 
+def compute_energy_density(ds):
+    L = 2*np.pi
+    rho_e = 1/L**2 * (ds.ux**2 + ds.uy**2) / 2
+    rho_e.attrs['long_name'] = 'energy density'
+    rho_e.attrs['units'] = 'm^2 s^-2 / m^2'
+    return rho_e
+
+def compute_enstrophy_density(ds):
+    L = 2*np.pi
+    rho_z = 1/L**2 * (ds.q**2) / 2
+    rho_z.attrs['long_name'] = 'enstrophy density'
+    rho_z.attrs['units'] = 's^-2 / m^2'
+    return rho_z
+
 def calc_densities(ds):
-    ds['e']  = compute_energy_density(ds)
-    ds['z']  = compute_enstrophy_density(ds)
+    ds['e'] = compute_energy_density(ds)
+    ds['z'] = compute_enstrophy_density(ds)
     return ds
 
 ############
