@@ -32,7 +32,7 @@ def make_wavelet_grid(ds_raw, scalogram='average', scale='linear', n_morlet = 1,
     return da
 
 
-def main(
+def analyse_ds(
     exp: str = 'atm', 
     n_epoch: int = 1, 
     k_epoch: int = 0, 
@@ -103,4 +103,4 @@ def main(
     return None
 
 if __name__ == '__main__':
-    typer.run(main)
+    typer.run(analyse_ds)

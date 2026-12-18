@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 from tqdm import tqdm
 
-def main(
+def print_ds(
     n_epoch: int = 1, 
     exp: str = 'atm', 
     method: str ='fourier', 
@@ -50,4 +50,4 @@ def main(
     return ds
 
 if __name__ == '__main__':
-    typer.run(main)
+    typer.run(print_ds)

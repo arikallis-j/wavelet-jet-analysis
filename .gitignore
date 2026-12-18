@@ -1,6 +1,4 @@
+.venv
 __pycache__/
-/.snakemake
-*.nc
 data/processed/
 data/raw/
-.vscode/

@@ -1,0 +1,27 @@
+[project]
+name = "xwavelet"
+version = "0.1.0"
+description = "A small library for wavelet analysis"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Slava Chernosov", email = "chernosov.w@gmail.com" }
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Oceanography",
+    "Programming Language :: Python :: 3.12",
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scipy>=1.18.1",
+    "xarray>=2026.12.0",
+    "xrft>=1.0.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"

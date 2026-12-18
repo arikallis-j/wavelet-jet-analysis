@@ -1,7 +1,7 @@
 import typer
 import qgtoolbox as qg
 
-def main(
+def run_sim(
     exp: str = 'atm', 
     n_epoch: int = 1, 
     save: str = 'e'
@@ -16,4 +16,4 @@ def main(
     return data
 
 if __name__ == '__main__':
-    typer.run(main)
+    typer.run(run_sim)

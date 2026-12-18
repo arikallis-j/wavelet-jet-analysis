@@ -4,8 +4,6 @@ import xrft
 
 from .xwavelet import C_xi, fcwt2, cwt2
 
-
-
 #############
 # Mathematics
 #############
